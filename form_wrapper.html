@@ -1,17 +1,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
 <style>
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
     #form {
         font-family: 'Montserrat', sans-serif !important;
         margin: auto;
+        max-width: 100%;
+        padding: 10px 14px 20px;
     }
-    input[type="radio"] {
-        accent-color: rgb(19, 79, 92); 
+    input[type="radio"],
+    input[type="checkbox"] {
+        accent-color: rgb(19, 79, 92);
     }
-    .radio-label {
+    .radio-label,
+    .checkbox-label {
         font-size: 14px;
     }
     .form-element {
         margin-bottom: 15px;
+    }
+    .field-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 5px;
+    }
+    .field-header label,
+    .field-header .field-label {
+        margin-bottom: 0;
+    }
+    .required-pill {
+        flex: 0 0 auto;
+        border: 1px solid rgba(19, 79, 92, 0.24);
+        border-radius: 999px;
+        color: rgb(19, 79, 92);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 5px 8px;
     }
     label {
         display: block;
@@ -19,7 +56,9 @@
     }
     input[type="text"],
     input[type="email"],
-    input[type="date"], 
+    input[type="tel"],
+    input[type="date"],
+    select,
     textarea,
     button {
         padding: 8px;
@@ -41,75 +80,296 @@
     button:hover {
         background-color: rgb(10, 50, 59);
     }
+    .submit-element {
+        margin-top: 20px;
+        padding-bottom: 24px;
+    }
+    .submit-element button {
+        min-height: 44px;
+    }
+    .form-alert,
+    .field-error {
+        display: block;
+        color: #b00020;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+    .form-alert {
+        background: #fff4f4;
+        border: 1px solid rgba(176, 0, 32, 0.28);
+        border-radius: 6px;
+        margin-bottom: 15px;
+        padding: 10px 12px;
+    }
+    .form-alert[hidden] {
+        display: none;
+    }
+    .field-error {
+        min-height: 18px;
+        margin-top: 5px;
+    }
+    .form-element.invalid {
+        background: #fff8f8;
+        border-left: 3px solid #b00020;
+        padding-left: 10px;
+    }
+    .form-element.invalid input[type="text"],
+    .form-element.invalid input[type="email"],
+    .form-element.invalid input[type="tel"],
+    .form-element.invalid input[type="date"],
+    .form-element.invalid select,
+    .form-element.invalid textarea {
+        border: 2px solid #b00020;
+        outline: none;
+    }
+    .form-element.invalid .field-header label,
+    .form-element.invalid .field-header .field-label {
+        color: #b00020;
+    }
     #response-message {
         margin-top: 20px;
         color: green;
         font-weight: bold;
     }
+    @media (max-width: 600px) {
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        select,
+        textarea,
+        button {
+            font-size: 16px;
+        }
+        .field-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .required-pill {
+            font-size: 11px;
+        }
+        #form {
+            padding: 10px 12px 20px;
+        }
+    }
 </style>
 
-<form id="form" action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSd_tlAf9JDGqDzS7mnVnFHlofU-2Rou7J_ATyMqJtK9u-g_vg/formResponse" method="POST" target="_self">
-  
-  <div class="form-element">
-    <label for="email">Email Address</label>
-    <input type="email" name="entry.10882405" id="email" required>
+<form id="form" action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSd_tlAf9JDGqDzS7mnVnFHlofU-2Rou7J_ATyMqJtK9u-g_vg/formResponse" method="POST" target="_self" novalidate>
+  <div id="form-error-summary" class="form-alert" role="alert" hidden></div>
+
+  <div class="form-element" data-required="true">
+    <div class="field-header">
+      <label for="client-name">Client Name</label>
+      <span class="required-pill">Required</span>
+    </div>
+    <input type="text" name="entry.10882405" id="client-name" required aria-describedby="client-name-error">
+    <div class="field-error" id="client-name-error" aria-live="polite"></div>
+  </div>
+
+  <div class="form-element" data-required="true">
+    <div class="field-header">
+      <label for="client-date-of-birth">Client Date of Birth</label>
+      <span class="required-pill">Required</span>
+    </div>
+    <input type="date" name="entry.1474145636" id="client-date-of-birth" required aria-describedby="client-date-of-birth-error">
+    <div class="field-error" id="client-date-of-birth-error" aria-live="polite"></div>
   </div>
 
   <div class="form-element">
-    <label for="name">Patient Name</label>
-    <input type="text" name="entry.45946671" id="name" required>
+    <div class="field-header">
+      <label for="phone-number">Phone Number</label>
+    </div>
+    <input type="tel" name="entry.1407364252" id="phone-number">
+
   </div>
 
   <div class="form-element">
-    <label for="dob">Date of Birth</label>
-    <input type="date" name="entry.1474145636" id="dob" required>
+    <div class="field-header">
+      <label for="email-address">Email Address</label>
+    </div>
+    <input type="email" name="entry.166543100" id="email-address">
+
+  </div>
+
+  <div class="form-element" data-required="true">
+    <div class="field-header">
+      <label for="insurance-type-and-id">Insurance Type and ID #</label>
+      <span class="required-pill">Required</span>
+    </div>
+    <input type="text" name="entry.1931067816" id="insurance-type-and-id" required aria-describedby="insurance-type-and-id-error">
+    <div class="field-error" id="insurance-type-and-id-error" aria-live="polite"></div>
   </div>
 
   <div class="form-element">
-    <label for="address">Address</label>
-    <input type="text" name="entry.1752543779" id="address" required>
+    <div class="field-header">
+      <label for="guardian-name-if-applicable">Guardian Name (if applicable)</label>
+    </div>
+    <input type="text" name="entry.45946671" id="guardian-name-if-applicable">
+
+  </div>
+
+  <div class="form-element" data-required="true">
+    <div class="field-header">
+      <label for="primary-care-provider-pcp">Primary Care Provider (PCP):</label>
+      <span class="required-pill">Required</span>
+    </div>
+    <input type="text" name="entry.1143925446" id="primary-care-provider-pcp" required aria-describedby="primary-care-provider-pcp-error">
+    <div class="field-error" id="primary-care-provider-pcp-error" aria-live="polite"></div>
   </div>
 
   <div class="form-element">
-    <label for="phone">Phone Number</label>
-    <input type="text" name="entry.1439816745" id="phone" required>
+    <div class="field-header">
+      <label>Time of Appointment</label>
+    </div>
+    <label class="radio-label"><input type="radio" name="entry.766197364" value="Daytime"> Daytime</label>
+    <label class="radio-label"><input type="radio" name="entry.766197364" value="Evening"> Evening</label>
+    <label class="radio-label"><input type="radio" name="entry.766197364" value="Open Availability (either)"> Open Availability (either)</label>
+
   </div>
 
   <div class="form-element">
-    <label for="insurance">Insurance and ID #</label>
-    <input type="text" name="entry.1931067816" id="insurance" required>
-  </div>
-
-  <div class="form-element">
-    <label for="insurance">PCP Name</label>
-    <input type="text" name="entry.1143925446" id="pcp" required>
-  </div>
-
-  <div class="form-element">
-    <label>Time of Appointment</label>
-    <label class="radio-label"><input type="radio" name="entry.766197364" value="Daytime before 3:00pm" required> Daytime before 3:00pm</label>
-    <label class="radio-label"><input type="radio" name="entry.766197364" value="Evening after 3:00pm"> Evening after 3:00pm</label>
-  </div>
-
-  <div class="form-element">
-    <label>Location of Appointment</label>
-    <label class="radio-label"><input type="radio" name="entry.1799808608" value="In Office" required> In Office</label>
+    <div class="field-header">
+      <label>Location of Appointment</label>
+    </div>
+    <label class="radio-label"><input type="radio" name="entry.1799808608" value="In Office"> In Office</label>
     <label class="radio-label"><input type="radio" name="entry.1799808608" value="Telehealth"> Telehealth</label>
+    <label class="radio-label"><input type="radio" name="entry.1799808608" value="No Preference (either)"> No Preference (either)</label>
+
   </div>
 
   <div class="form-element">
-    <label>Preferred Gender of Therapist</label>
-    <label class="radio-label"><input type="radio" name="entry.1492622105" value="Male" required> Male</label>
-    <label class="radio-label"><input type="radio" name="entry.1492622105" value="Female"> Female</label>
+    <div class="field-header">
+      <label for="please-briefly-describe-your-needs-so-we-can-match-you-with-the-right-provider">Please briefly describe your needs so we can match you with the right provider:</label>
+    </div>
+    <textarea name="entry.220115827" id="please-briefly-describe-your-needs-so-we-can-match-you-with-the-right-provider" rows="3"></textarea>
+
   </div>
 
-  <div class="form-element">
-    <label for="referral">Reason for Referral</label>
-    <textarea name="entry.220115827" id="referral" rows="4" required></textarea>
-  </div>
-
-  <div class="form-element">
+  <div class="form-element submit-element">
     <button type="submit">Submit</button>
   </div>
 
 </form>
+
+<script>
+(function() {
+  const form = document.getElementById("form");
+  const errorSummary = document.getElementById("form-error-summary");
+
+  if (!form) {
+    return;
+  }
+
+  form.setAttribute("novalidate", "novalidate");
+
+  form.addEventListener("submit", function(event) {
+    clearValidation();
+    const firstInvalid = validateForm();
+
+    if (!firstInvalid) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (errorSummary) {
+      errorSummary.textContent = "Please fill out the highlighted required fields before submitting.";
+      errorSummary.hidden = false;
+    }
+
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusFirstControl(firstInvalid);
+  });
+
+  form.addEventListener("input", revalidateChangedField);
+  form.addEventListener("change", revalidateChangedField);
+  form.addEventListener("focusout", function(event) {
+    const field = event.target.closest(".form-element[data-required='true']");
+    if (field && !isFieldFilled(field)) {
+      validateElement(field);
+    }
+  });
+
+  function revalidateChangedField(event) {
+    const field = event.target.closest(".form-element[data-required='true']");
+    if (field && field.classList.contains("invalid")) {
+      validateElement(field);
+    }
+  }
+
+  function validateForm() {
+    const fields = Array.from(form.querySelectorAll(".form-element[data-required='true']"));
+    let firstInvalid = null;
+
+    fields.forEach(function(field) {
+      if (!validateElement(field) && !firstInvalid) {
+        firstInvalid = field;
+      }
+    });
+
+    return firstInvalid;
+  }
+
+  function validateElement(field) {
+    const isValid = isFieldFilled(field);
+    const error = field.querySelector(".field-error");
+    const controls = field.querySelectorAll("input, textarea, select");
+
+    field.classList.toggle("invalid", !isValid);
+    controls.forEach(function(control) {
+      control.setAttribute("aria-invalid", String(!isValid));
+    });
+
+    if (error) {
+      error.textContent = isValid ? "" : "This field is required.";
+    }
+
+    if (errorSummary && isValid && !form.querySelector(".form-element.invalid")) {
+      errorSummary.hidden = true;
+      errorSummary.textContent = "";
+    }
+
+    return isValid;
+  }
+
+  function isFieldFilled(field) {
+    const choices = Array.from(field.querySelectorAll("input[type='radio'], input[type='checkbox']"));
+    if (choices.length) {
+      return choices.some(function(choice) {
+        return choice.checked;
+      });
+    }
+
+    const control = field.querySelector("input, textarea, select");
+    return Boolean(control && String(control.value || "").trim());
+  }
+
+  function focusFirstControl(field) {
+    const control = field.querySelector("input, textarea, select");
+    if (control && typeof control.focus === "function") {
+      control.focus({ preventScroll: true });
+    }
+  }
+
+  function clearValidation() {
+    if (errorSummary) {
+      errorSummary.hidden = true;
+      errorSummary.textContent = "";
+    }
+
+    form.querySelectorAll(".form-element.invalid").forEach(function(field) {
+      field.classList.remove("invalid");
+    });
+
+    form.querySelectorAll(".field-error").forEach(function(error) {
+      error.textContent = "";
+    });
+
+    form.querySelectorAll("[aria-invalid='true']").forEach(function(control) {
+      control.setAttribute("aria-invalid", "false");
+    });
+  }
+
+})();
+</script>

@@ -1,4 +1,6 @@
 (function generateFormWrapperFromGoogleForm() {
+  assertRespondentFormPage();
+
   const TYPE = {
     SHORT_TEXT: 0,
     PARAGRAPH_TEXT: 1,
@@ -10,9 +12,23 @@
 
   const STYLE = `<link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
 <style>
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
     #form {
         font-family: 'Montserrat', sans-serif !important;
         margin: auto;
+        max-width: 100%;
+        padding: 10px 14px 20px;
     }
     input[type="radio"],
     input[type="checkbox"] {
@@ -24,6 +40,27 @@
     }
     .form-element {
         margin-bottom: 15px;
+    }
+    .field-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 5px;
+    }
+    .field-header label,
+    .field-header .field-label {
+        margin-bottom: 0;
+    }
+    .required-pill {
+        flex: 0 0 auto;
+        border: 1px solid rgba(19, 79, 92, 0.24);
+        border-radius: 999px;
+        color: rgb(19, 79, 92);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 5px 8px;
     }
     label {
         display: block;
@@ -55,12 +92,201 @@
     button:hover {
         background-color: rgb(10, 50, 59);
     }
+    .submit-element {
+        margin-top: 20px;
+        padding-bottom: 24px;
+    }
+    .submit-element button {
+        min-height: 44px;
+    }
+    .form-alert,
+    .field-error {
+        display: block;
+        color: #b00020;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+    .form-alert {
+        background: #fff4f4;
+        border: 1px solid rgba(176, 0, 32, 0.28);
+        border-radius: 6px;
+        margin-bottom: 15px;
+        padding: 10px 12px;
+    }
+    .form-alert[hidden] {
+        display: none;
+    }
+    .field-error {
+        min-height: 18px;
+        margin-top: 5px;
+    }
+    .form-element.invalid {
+        background: #fff8f8;
+        border-left: 3px solid #b00020;
+        padding-left: 10px;
+    }
+    .form-element.invalid input[type="text"],
+    .form-element.invalid input[type="email"],
+    .form-element.invalid input[type="tel"],
+    .form-element.invalid input[type="date"],
+    .form-element.invalid select,
+    .form-element.invalid textarea {
+        border: 2px solid #b00020;
+        outline: none;
+    }
+    .form-element.invalid .field-header label,
+    .form-element.invalid .field-header .field-label {
+        color: #b00020;
+    }
     #response-message {
         margin-top: 20px;
         color: green;
         font-weight: bold;
     }
+    @media (max-width: 600px) {
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        select,
+        textarea,
+        button {
+            font-size: 16px;
+        }
+        .field-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .required-pill {
+            font-size: 11px;
+        }
+        #form {
+            padding: 10px 12px 20px;
+        }
+    }
 </style>`;
+
+  const VALIDATION_SCRIPT = `<script>
+(function() {
+  const form = document.getElementById("form");
+  const errorSummary = document.getElementById("form-error-summary");
+
+  if (!form) {
+    return;
+  }
+
+  form.setAttribute("novalidate", "novalidate");
+
+  form.addEventListener("submit", function(event) {
+    clearValidation();
+    const firstInvalid = validateForm();
+
+    if (!firstInvalid) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (errorSummary) {
+      errorSummary.textContent = "Please fill out the highlighted required fields before submitting.";
+      errorSummary.hidden = false;
+    }
+
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusFirstControl(firstInvalid);
+  });
+
+  form.addEventListener("input", revalidateChangedField);
+  form.addEventListener("change", revalidateChangedField);
+  form.addEventListener("focusout", function(event) {
+    const field = event.target.closest(".form-element[data-required='true']");
+    if (field && !isFieldFilled(field)) {
+      validateElement(field);
+    }
+  });
+
+  function revalidateChangedField(event) {
+    const field = event.target.closest(".form-element[data-required='true']");
+    if (field && field.classList.contains("invalid")) {
+      validateElement(field);
+    }
+  }
+
+  function validateForm() {
+    const fields = Array.from(form.querySelectorAll(".form-element[data-required='true']"));
+    let firstInvalid = null;
+
+    fields.forEach(function(field) {
+      if (!validateElement(field) && !firstInvalid) {
+        firstInvalid = field;
+      }
+    });
+
+    return firstInvalid;
+  }
+
+  function validateElement(field) {
+    const isValid = isFieldFilled(field);
+    const error = field.querySelector(".field-error");
+    const controls = field.querySelectorAll("input, textarea, select");
+
+    field.classList.toggle("invalid", !isValid);
+    controls.forEach(function(control) {
+      control.setAttribute("aria-invalid", String(!isValid));
+    });
+
+    if (error) {
+      error.textContent = isValid ? "" : "This field is required.";
+    }
+
+    if (errorSummary && isValid && !form.querySelector(".form-element.invalid")) {
+      errorSummary.hidden = true;
+      errorSummary.textContent = "";
+    }
+
+    return isValid;
+  }
+
+  function isFieldFilled(field) {
+    const choices = Array.from(field.querySelectorAll("input[type='radio'], input[type='checkbox']"));
+    if (choices.length) {
+      return choices.some(function(choice) {
+        return choice.checked;
+      });
+    }
+
+    const control = field.querySelector("input, textarea, select");
+    return Boolean(control && String(control.value || "").trim());
+  }
+
+  function focusFirstControl(field) {
+    const control = field.querySelector("input, textarea, select");
+    if (control && typeof control.focus === "function") {
+      control.focus({ preventScroll: true });
+    }
+  }
+
+  function clearValidation() {
+    if (errorSummary) {
+      errorSummary.hidden = true;
+      errorSummary.textContent = "";
+    }
+
+    form.querySelectorAll(".form-element.invalid").forEach(function(field) {
+      field.classList.remove("invalid");
+    });
+
+    form.querySelectorAll(".field-error").forEach(function(error) {
+      error.textContent = "";
+    });
+
+    form.querySelectorAll("[aria-invalid='true']").forEach(function(control) {
+      control.setAttribute("aria-invalid", "false");
+    });
+  }
+})();
+</script>`;
 
   const fields = getFields();
   const actionUrl = getActionUrl();
@@ -72,14 +298,17 @@
   const html = [
     STYLE,
     "",
-    `<form id="form" action="${escapeAttribute(actionUrl)}" method="POST" target="_self">`,
+    `<form id="form" action="${escapeAttribute(actionUrl)}" method="POST" target="_self" novalidate>`,
+    "  <div id=\"form-error-summary\" class=\"form-alert\" role=\"alert\" hidden></div>",
     "",
     ...fields.map(renderField),
-    "  <div class=\"form-element\">",
+    "  <div class=\"form-element submit-element\">",
     "    <button type=\"submit\">Submit</button>",
     "  </div>",
     "",
     "</form>",
+    "",
+    VALIDATION_SCRIPT,
   ].join("\n");
 
   copyToClipboard(html)
@@ -102,12 +331,32 @@
       return fieldsFromData;
     }
 
-    return getFieldsFromDom();
+    throw new Error("Could not find Google Forms metadata. Open the published /viewform page and run this script after the form finishes loading.");
+  }
+
+  function assertRespondentFormPage() {
+    const url = new URL(window.location.href);
+    const isGoogleFormsPage = url.hostname === "docs.google.com" && url.pathname.startsWith("/forms/");
+    const isEditorPage = /\/edit\/?$/.test(url.pathname);
+    const isViewFormPage = /\/viewform\/?$/.test(url.pathname);
+
+    if (!isGoogleFormsPage) {
+      throw new Error("Run this on the live Google Form page, not on a local HTML file or generated wrapper.");
+    }
+
+    if (isEditorPage) {
+      throw new Error("This is the Google Forms editor page. Click Preview or open the published /viewform URL, then run the script there.");
+    }
+
+    if (!isViewFormPage) {
+      throw new Error("Run this on the published Google Form /viewform page.");
+    }
   }
 
   function getFieldsFromPublicLoadData() {
     const loadData = window.FB_PUBLIC_LOAD_DATA_;
     const fieldsByName = new Map();
+    const domRequiredByName = getDomRequiredByName();
 
     walk(loadData, function(node) {
       if (!Array.isArray(node)) {
@@ -138,7 +387,7 @@
           name: name,
           id: uniqueId(cleanText(label), fieldsByName.size),
           type: inputTypeForQuestion(type, label, choices),
-          required: Boolean(entry[2]),
+          required: Boolean(entry[2]) || Boolean(entry[3]) || Boolean(domRequiredByName.get(name)),
           choices: choices,
         };
 
@@ -149,6 +398,22 @@
     });
 
     return Array.from(fieldsByName.values());
+  }
+
+  function getDomRequiredByName() {
+    const requiredByName = new Map();
+    const questionElements = Array.from(document.querySelectorAll("div[role='listitem']"));
+
+    questionElements.forEach(function(questionElement) {
+      const namedControl = questionElement.querySelector("input[name^='entry.'], textarea[name^='entry.'], select[name^='entry.']");
+      if (!namedControl) {
+        return;
+      }
+
+      requiredByName.set(namedControl.name, isDomRequired(questionElement, namedControl));
+    });
+
+    return requiredByName;
   }
 
   function getFieldsFromDom() {
@@ -201,9 +466,10 @@
 
     if (field.type === "textarea") {
       return [
-        "  <div class=\"form-element\">",
-        `    <label for="${escapeAttribute(field.id)}">${escapeHtml(field.label)}</label>`,
-        `    <textarea name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}" rows="4"${requiredAttribute(field)}></textarea>`,
+        `  <div class="form-element"${requiredDataAttribute(field)}>`,
+        renderFieldHeader(field, true),
+        `    <textarea name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}" rows="3"${requiredAttribute(field)}${errorAttribute(field)}></textarea>`,
+        renderFieldError(field),
         "  </div>",
         "",
       ].join("\n");
@@ -211,23 +477,25 @@
 
     if (field.type === "select") {
       return [
-        "  <div class=\"form-element\">",
-        `    <label for="${escapeAttribute(field.id)}">${escapeHtml(field.label)}</label>`,
-        `    <select name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}"${requiredAttribute(field)}>`,
+        `  <div class="form-element"${requiredDataAttribute(field)}>`,
+        renderFieldHeader(field, true),
+        `    <select name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}"${requiredAttribute(field)}${errorAttribute(field)}>`,
         "      <option value=\"\"></option>",
         ...field.choices.map(function(choice) {
           return `      <option value="${escapeAttribute(choice)}">${escapeHtml(choice)}</option>`;
         }),
         "    </select>",
+        renderFieldError(field),
         "  </div>",
         "",
       ].join("\n");
     }
 
     return [
-      "  <div class=\"form-element\">",
-      `    <label for="${escapeAttribute(field.id)}">${escapeHtml(field.label)}</label>`,
-      `    <input type="${escapeAttribute(field.type)}" name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}"${requiredAttribute(field)}>`,
+      `  <div class="form-element"${requiredDataAttribute(field)}>`,
+      renderFieldHeader(field, true),
+      `    <input type="${escapeAttribute(field.type)}" name="${escapeAttribute(field.name)}" id="${escapeAttribute(field.id)}"${requiredAttribute(field)}${errorAttribute(field)}>`,
+      renderFieldError(field),
       "  </div>",
       "",
     ].join("\n");
@@ -236,15 +504,46 @@
   function renderChoiceField(field) {
     const className = field.type === "checkbox" ? "checkbox-label" : "radio-label";
     return [
-      "  <div class=\"form-element\">",
-      `    <label>${escapeHtml(field.label)}</label>`,
+      `  <div class="form-element"${requiredDataAttribute(field)}>`,
+      renderFieldHeader(field, false),
       ...field.choices.map(function(choice, index) {
         const required = field.type === "radio" && field.required && index === 0 ? " required" : "";
-        return `    <label class="${className}"><input type="${field.type}" name="${escapeAttribute(field.name)}" value="${escapeAttribute(choice)}"${required}> ${escapeHtml(choice)}</label>`;
+        return `    <label class="${className}"><input type="${field.type}" name="${escapeAttribute(field.name)}" value="${escapeAttribute(choice)}"${required}${errorAttribute(field)}> ${escapeHtml(choice)}</label>`;
       }),
+      renderFieldError(field),
       "  </div>",
       "",
     ].join("\n");
+  }
+
+  function renderFieldHeader(field, hasForAttribute) {
+    const labelAttribute = hasForAttribute ? ` for="${escapeAttribute(field.id)}"` : "";
+    return [
+      "    <div class=\"field-header\">",
+      `      <label${labelAttribute}>${escapeHtml(field.label)}</label>`,
+      field.required ? "      <span class=\"required-pill\">Required</span>" : "",
+      "    </div>",
+    ].filter(Boolean).join("\n");
+  }
+
+  function renderFieldError(field) {
+    if (!field.required) {
+      return "";
+    }
+
+    return `    <div class="field-error" id="${escapeAttribute(errorId(field))}" aria-live="polite"></div>`;
+  }
+
+  function errorAttribute(field) {
+    return field.required ? ` aria-describedby="${escapeAttribute(errorId(field))}"` : "";
+  }
+
+  function errorId(field) {
+    return field.id + "-error";
+  }
+
+  function requiredDataAttribute(field) {
+    return field.required ? " data-required=\"true\"" : "";
   }
 
   function inputTypeForQuestion(type, label, choices) {
@@ -443,4 +742,3 @@
     });
   }
 })();
-

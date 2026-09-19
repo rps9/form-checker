@@ -26,8 +26,6 @@ jobs:
       env:
         SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
         EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
-        RECIPIENT_EMAILS: ${{ secrets.RECIPIENT_EMAILS }}  
-        FORM_URL: ${{ secrets.FORM_URL }}
-        FORM_EMAIL: ${{ secrets.FORM_EMAIL }}
+        WEBSITE_URL: ${{ secrets.WEBSITE_URL }}
         RECIPIENT_EMAILS_FAILED: ${{ secrets.RECIPIENT_EMAILS_FAILED }}
       run: python -u form_checker.py
